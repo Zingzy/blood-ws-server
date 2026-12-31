@@ -1,0 +1,6 @@
+Package {
+    name: "blood_ws_server"
+    version: "0.1.0"
+    toolchain: "0.0.28"
+    caps: [.Net, .Random, .Clock, .Env, .Stdio]
+}

@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BLOOD_VERSION: v0.0.28
+
+jobs:
+  check-lint-test:
+    name: Blood ${{ env.BLOOD_VERSION }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Blood ${{ env.BLOOD_VERSION }}
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://raw.githubusercontent.com/anomalyco/blood/${BLOOD_VERSION}/tools/install/install.sh" -o /tmp/install-blood.sh
+          BLOOD_VERSION="${BLOOD_VERSION}" sh /tmp/install-blood.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+
+      - name: Check toolchain version
+        run: blood --version
+
+      - name: Type-check
+        run: blood check --all-errors
+
+      - name: Lint
+        run: blood lint
+
+      - name: Test
+        run: blood test

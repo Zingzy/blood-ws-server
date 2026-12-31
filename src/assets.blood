@@ -1,0 +1,73 @@
+/// Minimal standalone embedded static assets for blood-ws-server.
+namespace blood_ws_server.assets
+
+pub struct AssetInfo {
+    pub path: str
+    pub content_type: str
+    pub len: u64
+}
+
+const ASSET_INDEX_HTML: [u8; 257] = b"<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\" />\n<title>blood-ws-server</title>\n</head>\n<body>\n<h1>blood-ws-server</h1>\n<p>Pure Blood HTTP/1.1 + RFC 6455 WebSocket server.</p>\n<script type=\"module\" src=\"/client.js\"></script>\n</body>\n</html>\n"
+
+const ASSET_CLIENT_JS: [u8; 85] = b"export const SERVER_NAME = \"blood-ws-server\";\nexport const WS_PATH = \"/ws\";\n// ready\n"
+
+pub fn asset_info(path: str) -> Option<AssetInfo> {
+    match path {
+        "/" | "/index.html" => .Some(AssetInfo {
+            path: "/",
+            content_type: "text/html; charset=utf-8",
+            len: ASSET_INDEX_HTML.len(),
+        }),
+        "/client.js" => .Some(AssetInfo {
+            path: "/client.js",
+            content_type: "application/javascript; charset=utf-8",
+            len: ASSET_CLIENT_JS.len(),
+        }),
+        _ => .None,
+    }
+}
+
+pub fn content_type_for(path: str) -> Option<str> {
+    match asset_info(path) {
+        .Some(info) => .Some(info.content_type),
+        .None => .None,
+    }
+}
+
+pub fn asset_len(path: str) -> Option<u64> {
+    match asset_info(path) {
+        .Some(info) => .Some(info.len),
+        .None => .None,
+    }
+}
+
+pub fn write_asset_bytes(path: str, mut out: std.bytes.Bytes) -> bool {
+    match path {
+        "/" | "/index.html" => {
+            out.push_bytes(ASSET_INDEX_HTML)
+            true
+        },
+        "/client.js" => {
+            out.push_bytes(ASSET_CLIENT_JS)
+            true
+        },
+        _ => false,
+    }
+}
+
+pub fn asset_bytes(path: str) -> Option<Vec<u8>> {
+    let out = std.bytes.Bytes.new()
+    if write_asset_bytes(path, mut out) {
+        .Some(std.bytes.Bytes.into_vec(move out))
+    } else {
+        .None
+    }
+}
+
+pub fn embedded_paths() -> Vec<str> {
+    let paths: Vec<str> = []
+    paths.push("/")
+    paths.push("/index.html")
+    paths.push("/client.js")
+    paths
+}
