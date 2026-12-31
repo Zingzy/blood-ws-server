@@ -14,14 +14,20 @@ env:
 
 jobs:
   check-lint-test:
-    name: Blood ${{ env.BLOOD_VERSION }} (${{ matrix.os }})
+    name: Check, lint, and test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, macos-15]
+        os: [ubuntu-24.04, macos-15]
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install clang and lld (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang lld ca-certificates curl
 
       - name: Install Blood ${{ env.BLOOD_VERSION }}
         run: |
